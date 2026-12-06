@@ -10,6 +10,7 @@
 
 ## Index
 
+- [Screenshots](#screenshots)
 - [Overview](#overview)
 - [Features](#features)
 - [Tools and environment](#tools-and-environment)
@@ -17,6 +18,19 @@
 - [Run locally](#run-locally)
 - [Verification](#verification)
 - [Credits](#credits)
+
+## Screenshots
+
+<table>
+  <tr>
+    <td><a href="docs/screenshots/menu.png"><img src="docs/readme/screenshots/menu.png" width="180" alt="Block Dash menu with Keyboard, Touch, and Tilt options"></a></td>
+    <td><a href="docs/screenshots/gameplay.png"><img src="docs/readme/screenshots/gameplay.png" width="180" alt="Gameplay with three stars collected and a star ahead"></a></td>
+    <td><a href="docs/screenshots/crash.png"><img src="docs/readme/screenshots/crash.png" width="180" alt="Wall impact with orange debris, two lives left, and a cleared streak"></a></td>
+    <td><a href="docs/screenshots/phone.png"><img src="docs/readme/screenshots/phone.png" width="180" alt="Phone gameplay in Touch mode with the pause button"></a></td>
+  </tr>
+</table>
+
+Select an image for the full capture. [Capture notes](docs/screenshots/README.md).
 
 ## Overview
 
@@ -75,6 +89,6 @@ Chromium checks covered keyboard and touch steering, score persistence, collisio
 
 ## Credits
 
-- Game and original artwork by Jaime Gonzalez.
+- Game and original artwork by Jaime Gonzalez. [Cover and logo notes](docs/cover-art/README.md).
 - Costa Rica typeface by Rafael Ferran i Peralta. [SIL Open Font License](public/licenses/costarica-ofl.txt).
 - [Babylon.js license](public/licenses/babylonjs-license.md) and [notices](public/licenses/babylonjs-notice.md).
