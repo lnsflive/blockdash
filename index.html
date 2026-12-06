@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191624">
+  <title>Block Dash</title>
+  <link rel="icon" href="./art/prize.png" type="image/png">
+</head>
+<body>
+  <main class="shell">
+    <header class="toolbar">
+      <span class="wordmark">Block Dash</span>
+      <div class="tools">
+        <button class="tool" id="sound" type="button" aria-pressed="true">Sound on</button>
+        <button class="tool" id="fullscreen" type="button">Fullscreen</button>
+      </div>
+    </header>
+
+    <section class="stage" id="stage" aria-label="Block Dash game" tabindex="-1">
+      <canvas id="course" aria-hidden="true"></canvas>
+
+      <div class="hud" id="hud" hidden>
+        <div class="stat"><span>Score</span><strong id="score">0</strong></div>
+        <div class="stat"><span>Best</span><strong id="best">0</strong></div>
+        <div class="stat"><span>Lives</span><strong id="lives">3</strong></div>
+        <div class="stat"><span>Streak</span><strong id="streak">0</strong></div>
+        <button class="pause tool" id="pause" type="button" aria-label="Pause" title="Pause (Esc)">Ⅱ</button>
+      </div>
+
+      <div class="steering" id="steering" aria-hidden="true" hidden>
+        <div id="left">‹</div>
+        <div id="right">›</div>
+      </div>
+
+      <div class="overlay" id="menu">
+        <div class="menu-content">
+          <h1 id="menu-title" tabindex="-1"><img src="./art/logo.png" alt="Block Dash" width="512" height="430"></h1>
+          <p class="menu-best">Best score <strong id="menu-best">0</strong></p>
+          <button class="primary" id="start" type="button" disabled>Start game</button>
+          <fieldset id="modes">
+            <legend>Controls</legend>
+            <label><input type="radio" name="controls" value="keyboard" checked><span>Keyboard</span></label>
+            <label><input type="radio" name="controls" value="touch"><span>Touch</span></label>
+            <label><input type="radio" name="controls" value="tilt"><span>Tilt</span></label>
+          </fieldset>
+          <p id="message" role="status" hidden></p>
+        </div>
+      </div>
+
+      <div class="overlay" id="summary" hidden>
+        <div class="summary-content">
+          <h2 id="summary-title" tabindex="-1">Paused</h2>
+          <p id="summary-result" hidden></p>
+          <button class="primary" id="continue" type="button">Resume</button>
+          <button class="secondary" id="main-menu" type="button">Main menu</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span id="control-help">← → or A / D to steer</span>
+      <span id="pause-help">Esc to pause</span>
+    </footer>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
