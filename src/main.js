@@ -175,7 +175,7 @@ start.addEventListener('click', async () => {
     if (!tiltReady) throw new Error();
     beginRun();
   } catch {
-    message.textContent = 'Tilt is unavailable here. Try opening the game over HTTPS on a device with motion sensors, or choose Keyboard or Touch.';
+    message.textContent = 'Tilt is unavailable here. Choose Keyboard or Touch.';
     message.hidden = false;
   } finally {
     start.disabled = false;
