@@ -1,18 +1,25 @@
+const START_DEPTH = -4.5;
 const FIRST_GATE = 0.5;
 const GATE_SPACING = 6;
 const MAX_VISIBLE_GATES = 3;
+const HARD_OPENING_OFFSET = (FIRST_GATE - START_DEPTH) / 2;
+// With a shift of at most two units, a single reversal can land at the next
+// opening between one third and two thirds of the distance between walls.
+const HARD_MAX_SHIFT = 2;
 const STARS_PER_STREAK_REWARD = 5;
 const PALETTE = ['#653bae', '#155c92', '#bd4168', '#146d62', '#9c412c', '#5557b0'];
 
-export function createGame(random = Math.random) {
+export function createGame(random = Math.random, { hard = false } = {}) {
   function gapPosition() {
     return random() * 4 - 2;
   }
 
+  let lockedDirection = hard ? (random() < 0.5 ? -1 : 1) : 0;
   let nextGate = FIRST_GATE;
+  let previousGap;
   const game = {
-    x: gapPosition() / 2,
-    y: -4.5,
+    x: hard ? -lockedDirection * HARD_OPENING_OFFSET : gapPosition() / 2,
+    y: START_DEPTH,
     speed: 3.5,
     score: 0,
     streak: 0,
@@ -24,9 +31,19 @@ export function createGame(random = Math.random) {
     gates: [],
   };
 
+  function nextHardGap() {
+    if (previousGap === undefined) return game.x + lockedDirection * (FIRST_GATE - game.y);
+
+    const left = Math.max(-HARD_OPENING_OFFSET, previousGap - HARD_MAX_SHIFT);
+    const right = Math.min(HARD_OPENING_OFFSET, previousGap + HARD_MAX_SHIFT);
+    return left + random() * (right - left);
+  }
+
   function fillCourse() {
     while (game.gates.length < MAX_VISIBLE_GATES) {
-      game.gates.push({ x: gapPosition(), y: nextGate, cleared: false, broken: new Set() });
+      const x = hard ? nextHardGap() : gapPosition();
+      game.gates.push({ x, y: nextGate, cleared: false, broken: new Set() });
+      previousGap = x;
       nextGate += GATE_SPACING;
     }
   }
@@ -35,9 +52,12 @@ export function createGame(random = Math.random) {
 
   return {
     game,
+    hard,
     get color() { return PALETTE[game.colorIndex]; },
 
-    step(seconds, direction) {
+    reverse() { lockedDirection = -lockedDirection; },
+
+    step(seconds, direction = 0) {
       if (game.slowdown > 0) {
         game.slowdown -= seconds;
         if (game.slowdown <= 0) {
@@ -49,7 +69,7 @@ export function createGame(random = Math.random) {
       }
 
       const distance = game.speed * game.timeScale * seconds;
-      game.x += direction * distance;
+      game.x += (lockedDirection || direction) * distance;
       game.y += distance;
 
       if (game.x < -16 || game.x > 17) {

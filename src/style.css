@@ -75,6 +75,7 @@ h1 img { width: clamp(130px, 27vw, 245px); max-height: 34dvh; height: auto; obje
 h2 { font-size: clamp(2rem, 6vw, 4.5rem); line-height: 1; font-weight: 950; letter-spacing: -.055em; }
 .menu-best { font-size: 13px; font-weight: 650; }
 .menu-best strong { color: #ffe481; margin-left: 4px; font-variant-numeric: tabular-nums; }
+#menu-best-mode { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; font-weight: 500; }
 
 .primary {
   border: 0;
@@ -147,7 +148,8 @@ footer { justify-content: space-between; margin-top: 10px; font-size: 12px; colo
     gap: 6px 10px;
   }
   .menu-content > * { grid-column: 2; }
-  #menu-title { grid-column: 1; grid-row: 1 / span 3; }
+  #menu-title { grid-column: 1; grid-row: 1; align-self: end; }
+  .menu-best { grid-column: 1; grid-row: 2; align-self: start; }
   #menu-title img { width: min(100%, 145px); max-height: 26dvh; }
   #menu .primary { min-width: 0; padding: 7px 15px; }
   .menu-options { gap: 4px 9px; }
@@ -162,6 +164,13 @@ footer { justify-content: space-between; margin-top: 10px; font-size: 12px; colo
   #menu { padding: 6px; }
   .menu-content { grid-template-columns: minmax(0, .5fr) minmax(0, 1.5fr); gap: 4px 8px; }
   .menu-options { gap: 4px 6px; }
+  .menu-options legend { margin-bottom: 2px; }
+  .menu-options label span { padding-block: 3px; }
+  .menu-best { font-size: 11px; line-height: 1.15; }
+  .menu-best strong { margin-left: 2px; }
+  #menu-best-mode { font-size: 10px; }
+  #start, #message { grid-area: 2 / 2; }
+  #menu:has(#message:not([hidden])) #start { visibility: hidden; }
   #message { line-height: 1.2; }
   footer { margin-top: 4px; }
 }

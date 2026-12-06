@@ -36,12 +36,17 @@
       <div class="overlay" id="menu">
         <div class="menu-content">
           <h1 id="menu-title" tabindex="-1"><img src="./art/logo.png" alt="Block Dash" width="512" height="430"></h1>
-          <p class="menu-best">Best score <strong id="menu-best">0</strong></p>
+          <p class="menu-best">Best score <strong id="menu-best">0</strong><span id="menu-best-mode" hidden></span></p>
           <div class="menu-options">
             <fieldset id="views">
               <legend>View</legend>
               <label><input type="radio" name="view" value="2d" checked><span>2D</span></label>
               <label><input type="radio" name="view" value="3d"><span>3D</span></label>
+            </fieldset>
+            <fieldset id="difficulty">
+              <legend>Difficulty</legend>
+              <label><input type="radio" name="difficulty" value="standard" checked><span>Classic</span></label>
+              <label><input type="radio" name="difficulty" value="hard"><span>Hard</span></label>
             </fieldset>
             <fieldset id="modes">
               <legend>Controls</legend>

@@ -59,11 +59,12 @@ export function createCourse(canvas) {
     }
   }
 
-  function draw({ game, color }, phase, seconds) {
+  function draw({ game, color, hard }, phase, seconds) {
     const motion = phase === 'paused' ? 0 : seconds;
     elapsed += motion;
     const horizontalLimit = width / (2 * unit) * 0.65;
-    const cameraX = Math.sign(game.x) * Math.max(0, Math.abs(game.x) - horizontalLimit);
+    const cameraX = hard ? game.x
+      : Math.sign(game.x) * Math.max(0, Math.abs(game.x) - horizontalLimit);
     const playerY = height - 0.95 * unit;
     const screenX = (x) => width / 2 + (x - cameraX) * unit;
     const screenY = (y) => playerY - (y - game.y) * unit;

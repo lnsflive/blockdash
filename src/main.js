@@ -18,11 +18,12 @@ const resume = byId('continue');
 const sound = byId('sound');
 const fullscreen = byId('fullscreen');
 const controls = byId('modes');
+const difficulties = byId('difficulty');
 const views = byId('views');
 const preferences = 'blockdash';
 const controlHelp = {
-  keyboard: '← → or A / D to steer',
-  touch: 'Hold either side to steer',
+  standard: { keyboard: '← → or A / D to steer', touch: 'Hold either side to steer' },
+  hard: { keyboard: 'Space to reverse', touch: 'Tap anywhere on the playfield to reverse' },
 };
 const keyboard = new Set();
 const pointers = new Map();
@@ -40,7 +41,20 @@ function writePreference(key, value) {
   catch { /* Play still works when storage is blocked. */ }
 }
 
-let best = Number(readPreference('best.standard')) || 0;
+const scores = new Map();
+for (const difficulty of ['standard', 'hard']) {
+  for (const view of ['2d', '3d']) {
+    for (const controls of ['keyboard', 'touch']) {
+      const key = `best.${difficulty}.${view}.${controls}`;
+      const legacy = key === 'best.standard.2d.keyboard' ? readPreference('best.standard') : null;
+      scores.set(key, Number(readPreference(key) ?? legacy) || 0);
+    }
+  }
+}
+
+let difficulty = 'standard';
+difficulties.querySelector('input[value="standard"]').checked = true;
+let best = 0;
 let muted = readPreference('muted') === 'true';
 let phase = 'menu';
 let run = createGame();
@@ -79,16 +93,41 @@ function enableSound() {
   if (audio.state !== 'running') void audio.resume().catch(() => {});
 }
 
+function bestScoreKey() {
+  return `best.${difficulty}.${stage.dataset.view}.${mode}`;
+}
+
+function loadBestScore() {
+  best = scores.get(bestScoreKey()) ?? 0;
+  updateScores();
+}
+
 function updateScores() {
   byId('score').textContent = run.game.score;
   byId('best').textContent = best;
   byId('lives').textContent = run.game.lives;
   byId('streak').textContent = run.game.streak;
-  byId('menu-best').textContent = best;
+}
+
+function updateMenuBest() {
+  let record = 0;
+  let recordKey;
+  for (const [key, score] of scores) {
+    if (score <= record) continue;
+    record = score;
+    recordKey = key;
+  }
+  byId('menu-best').textContent = record;
+  const bestMode = byId('menu-best-mode');
+  bestMode.hidden = !recordKey;
+  if (recordKey) {
+    const [, level, view, input] = recordKey.split('.');
+    bestMode.textContent = `${level === 'hard' ? 'Hard' : 'Classic'} · ${view.toUpperCase()} · ${input === 'touch' ? 'Touch' : 'Keyboard'}`;
+  }
 }
 
 function updateControlHelp() {
-  byId('control-help').textContent = controlHelp[mode];
+  byId('control-help').textContent = controlHelp[difficulty][mode];
   byId('pause-help').textContent = mode === 'keyboard' ? 'Esc to pause' : 'Ⅱ to pause';
 }
 
@@ -100,7 +139,7 @@ function showPhase(next) {
   menu.hidden = next !== 'menu';
   hud.hidden = next === 'menu';
   pause.hidden = next !== 'playing' || mode === 'keyboard';
-  steering.hidden = next !== 'playing' || mode !== 'touch';
+  steering.hidden = next !== 'playing' || mode !== 'touch' || difficulty === 'hard';
   summary.hidden = next !== 'paused' && (next !== 'over' || endDelay > 0);
 
   if (next === 'paused' || next === 'over') {
@@ -118,7 +157,7 @@ function showPhase(next) {
 
 function beginRun() {
   enableSound();
-  run = createGame();
+  run = createGame(Math.random, { hard: difficulty === 'hard' });
   course.resetEffects();
   updateScores();
   showPhase('playing');
@@ -131,7 +170,13 @@ function togglePause() {
 
 controls.addEventListener('change', (event) => {
   mode = event.target.value;
-  updateScores();
+  loadBestScore();
+  updateControlHelp();
+});
+
+difficulties.addEventListener('change', (event) => {
+  difficulty = event.target.value;
+  loadBestScore();
   updateControlHelp();
 });
 
@@ -145,6 +190,7 @@ async function updateView() {
   course = undefined;
   oldCanvas.replaceWith(canvas);
   stage.dataset.view = view;
+  loadBestScore();
   start.disabled = true;
   message.hidden = true;
 
@@ -197,11 +243,25 @@ function normalizeKey(key) {
 window.addEventListener('keydown', (event) => {
   const key = normalizeKey(event.key);
   if (key === 'Escape' && !event.repeat) togglePause();
-  if (phase !== 'playing' || mode !== 'keyboard' || !directionForKey.has(key)) return;
+  if (phase !== 'playing' || mode !== 'keyboard') return;
+  if (difficulty === 'hard') {
+    if (event.code === 'Space' || key === ' ') {
+      event.preventDefault();
+      if (!event.repeat) run.reverse();
+    }
+    return;
+  }
+  if (!directionForKey.has(key)) return;
   event.preventDefault();
   keyboard.add(key);
 });
 window.addEventListener('keyup', (event) => keyboard.delete(normalizeKey(event.key)));
+
+stage.addEventListener('pointerdown', (event) => {
+  if (phase !== 'playing' || difficulty !== 'hard' || mode !== 'touch') return;
+  if (!event.isPrimary || event.button !== 0 || pause.contains(event.target)) return;
+  run.reverse();
+});
 
 for (const [id, direction] of [['left', -1], ['right', 1]]) {
   const zone = byId(id);
@@ -243,7 +303,10 @@ function frame(seconds) {
       if (event.kind === 'pass') {
         if (run.game.score > best) {
           best = run.game.score;
-          writePreference('best.standard', best);
+          const key = bestScoreKey();
+          scores.set(key, best);
+          writePreference(key, best);
+          updateMenuBest();
         }
         if (event.streakReward) {
           course.pulseStreak();
@@ -276,7 +339,7 @@ function frame(seconds) {
   course.draw(run, phase, seconds);
 }
 
-updateScores();
+updateMenuBest();
 updateControlHelp();
 
 let previousFrame;

@@ -41,12 +41,13 @@ Block Dash is a browser arcade game. Jaime Gonzalez created the original Unity g
 
 ## Features
 
-- **Keyboard** uses the arrow keys or A and D to steer, and Esc to pause.
-- **Touch** uses either half of the playfield to steer. Touch mode shows an on-screen pause button.
+- **Classic** is selected by default. Use the arrow keys or A and D on a keyboard, or hold either side of the playfield on a touchscreen.
+- **Hard** starts the runner moving left or right toward the first star. Press Space or tap the playfield to reverse direction.
+- Press Esc to pause with Keyboard controls. Touch mode also shows an on-screen pause button.
 - **3D** requires WebGL. You can return to 2D from the start screen.
 - Each star earns one point. Five consecutive pickups pulse the grid and play a riff. A wall hit clears the streak and briefly slows the run.
 - The synthesized soundtrack speeds up and adds layers as the run gets faster. It drops out during collision slowdown and returns at full speed.
-- Both views and control modes share a best score in browser storage.
+- Each combination of difficulty, view, and controls has a browser-local best score. The main menu shows the highest record and the combination that earned it.
 
 ## Tools and environment
 
