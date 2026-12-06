@@ -23,7 +23,7 @@
 
 <table>
   <tr>
-    <td><a href="docs/screenshots/menu.png"><img src="docs/readme/screenshots/menu.png" width="130" alt="Block Dash start menu with 2D selected and Keyboard and Touch controls"></a></td>
+    <td><a href="docs/screenshots/menu.png"><img src="docs/readme/screenshots/menu.png" width="130" alt="Block Dash start menu with 2D, Classic, and Keyboard selected"></a></td>
     <td><a href="docs/screenshots/gameplay.png"><img src="docs/readme/screenshots/gameplay.png" width="130" alt="Overhead 2D run with three stars collected and another star ahead"></a></td>
     <td><a href="docs/screenshots/crash.png"><img src="docs/readme/screenshots/crash.png" width="130" alt="Particles at a 2D wall impact with two lives left"></a></td>
     <td><a href="docs/screenshots/phone.png"><img src="docs/readme/screenshots/phone.png" width="130" alt="Portrait 2D run with touch steering zones and a pause button"></a></td>
