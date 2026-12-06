@@ -17,7 +17,7 @@
       </div>
     </header>
 
-    <section class="stage" id="stage" aria-label="Block Dash game" tabindex="-1">
+    <section class="stage" id="stage" data-view="2d" aria-label="Block Dash game" tabindex="-1">
       <canvas id="course" aria-hidden="true"></canvas>
 
       <div class="hud" id="hud" hidden>
@@ -37,13 +37,19 @@
         <div class="menu-content">
           <h1 id="menu-title" tabindex="-1"><img src="./art/logo.png" alt="Block Dash" width="512" height="430"></h1>
           <p class="menu-best">Best score <strong id="menu-best">0</strong></p>
+          <div class="menu-options">
+            <fieldset id="views">
+              <legend>View</legend>
+              <label><input type="radio" name="view" value="2d" checked><span>2D</span></label>
+              <label><input type="radio" name="view" value="3d"><span>3D</span></label>
+            </fieldset>
+            <fieldset id="modes">
+              <legend>Controls</legend>
+              <label><input type="radio" name="controls" value="keyboard" checked><span>Keyboard</span></label>
+              <label><input type="radio" name="controls" value="touch"><span>Touch</span></label>
+            </fieldset>
+          </div>
           <button class="primary" id="start" type="button" disabled>Start game</button>
-          <fieldset id="modes">
-            <legend>Controls</legend>
-            <label><input type="radio" name="controls" value="keyboard" checked><span>Keyboard</span></label>
-            <label><input type="radio" name="controls" value="touch"><span>Touch</span></label>
-            <label><input type="radio" name="controls" value="tilt"><span>Tilt</span></label>
-          </fieldset>
           <p id="message" role="status" hidden></p>
         </div>
       </div>

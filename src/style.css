@@ -67,6 +67,8 @@ button, input, label { -webkit-tap-highlight-color: transparent; }
   padding: 18px;
 }
 .menu-content, .summary-content { display: grid; justify-items: center; gap: clamp(9px, 2.2vw, 16px); }
+.menu-options { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; }
+#views label span { min-width: 42px; }
 h1, h2, p { margin: 0; }
 h1 { line-height: 0; }
 h1 img { width: clamp(130px, 27vw, 245px); max-height: 34dvh; height: auto; object-fit: contain; filter: drop-shadow(0 7px 0 #180f2c7a); }
@@ -146,10 +148,11 @@ footer { justify-content: space-between; margin-top: 10px; font-size: 12px; colo
   }
   .menu-content > * { grid-column: 2; }
   #menu-title { grid-column: 1; grid-row: 1 / span 3; }
-  #menu-title img { width: min(100%, 145px); max-height: 30dvh; }
+  #menu-title img { width: min(100%, 145px); max-height: 26dvh; }
   #menu .primary { min-width: 0; padding: 7px 15px; }
-  #modes { flex-wrap: wrap; justify-content: center; }
-  #modes label span { padding: 4px 7px; }
+  .menu-options { gap: 4px 9px; }
+  .menu-options label span { padding: 4px 7px; }
+  #views label span { min-width: 32px; }
   #message { grid-column: 1 / -1; max-width: 100%; }
 }
 @media (max-height: 265px) and (orientation: landscape) {
@@ -157,7 +160,8 @@ footer { justify-content: space-between; margin-top: 10px; font-size: 12px; colo
   .toolbar { margin-bottom: 4px; }
   .tool { padding: 5px 7px; }
   #menu { padding: 6px; }
-  .menu-content { grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr); gap: 4px 8px; }
+  .menu-content { grid-template-columns: minmax(0, .5fr) minmax(0, 1.5fr); gap: 4px 8px; }
+  .menu-options { gap: 4px 6px; }
   #message { line-height: 1.2; }
   footer { margin-top: 4px; }
 }
@@ -173,6 +177,10 @@ footer { justify-content: space-between; margin-top: 10px; font-size: 12px; colo
   overflow: clip;
   background: radial-gradient(ellipse at 50% 45%, #21122d, #110e1b 75%);
 }
+[data-view="3d"] #menu {
+  background: radial-gradient(ellipse at 50% 50%, #171028 5%, #171028e8 45%, #17102880);
+}
+[data-view="3d"] #menu::before { content: none; }
 #menu::before {
   content: '';
   position: absolute;
@@ -187,7 +195,7 @@ footer { justify-content: space-between; margin-top: 10px; font-size: 12px; colo
   mask-image: linear-gradient(transparent 28%, #000);
   pointer-events: none;
 }
-h1 img { width: clamp(145px, 30vw, 302px); }
+h1 img { width: clamp(130px, 24vw, 210px); }
 .shell:fullscreen {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;

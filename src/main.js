@@ -1,6 +1,6 @@
 import './style.css';
 import { createGame } from './game.js';
-import { createCourse } from './course.js';
+import { createCourse as create2DCourse } from './course-2d.js';
 import { createSoundtrack } from './soundtrack.js';
 
 const byId = (id) => document.getElementById(id);
@@ -18,10 +18,11 @@ const resume = byId('continue');
 const sound = byId('sound');
 const fullscreen = byId('fullscreen');
 const controls = byId('modes');
+const views = byId('views');
+const preferences = 'blockdash';
 const controlHelp = {
   keyboard: '← → or A / D to steer',
   touch: 'Hold either side to steer',
-  tilt: 'Tilt your device to steer',
 };
 const keyboard = new Set();
 const pointers = new Map();
@@ -30,30 +31,26 @@ const directionForKey = new Map([
 ]);
 
 function readPreference(key) {
-  try { return localStorage.getItem(key); }
+  try { return localStorage.getItem(`${preferences}.${key}`); }
   catch { return null; }
 }
 
 function writePreference(key, value) {
-  try { localStorage.setItem(key, value); }
+  try { localStorage.setItem(`${preferences}.${key}`, value); }
   catch { /* Play still works when storage is blocked. */ }
 }
 
-const records = {
-  standard: Number(readPreference('blockdash.best.standard')) || 0,
-  tilt: Number(readPreference('blockdash.best.tilt')) || 0,
-};
-let muted = readPreference('blockdash.muted') === 'true';
+let best = Number(readPreference('best.standard')) || 0;
+let muted = readPreference('muted') === 'true';
 let phase = 'menu';
 let run = createGame();
 let mode = window.matchMedia('(pointer: coarse)').matches ? 'touch' : 'keyboard';
 controls.querySelector(`input[value="${mode}"]`).checked = true;
-let tilt = 0;
-let tiltReady = false;
 let endDelay = 0;
 let audio;
 let soundtrack;
 let course;
+let viewChange = 0;
 
 function tone(frequency, endFrequency, duration, type, volume, delay = 0) {
   if (muted || audio?.state !== 'running') return;
@@ -82,12 +79,7 @@ function enableSound() {
   if (audio.state !== 'running') void audio.resume().catch(() => {});
 }
 
-function recordMode() {
-  return mode === 'tilt' ? 'tilt' : 'standard';
-}
-
 function updateScores() {
-  const best = records[recordMode()];
   byId('score').textContent = run.game.score;
   byId('best').textContent = best;
   byId('lives').textContent = run.game.lives;
@@ -113,7 +105,7 @@ function showPhase(next) {
 
   if (next === 'paused' || next === 'over') {
     summaryTitle.textContent = next === 'paused' ? 'Paused' : 'Game over';
-    byId('summary-result').textContent = `Score ${run.game.score} · Best ${records[recordMode()]}`;
+    byId('summary-result').textContent = `Score ${run.game.score} · Best ${best}`;
     byId('summary-result').hidden = next === 'paused';
     resume.textContent = next === 'paused' ? 'Resume' : 'Play again';
     if (!summary.hidden) summaryTitle.focus({ preventScroll: true });
@@ -137,59 +129,49 @@ function togglePause() {
   else if (phase === 'paused') showPhase('playing');
 }
 
-window.addEventListener('deviceorientation', ({ beta, gamma }) => {
-  if (gamma === null || beta === null) return;
-  const angle = window.screen.orientation?.angle ?? window.orientation ?? 0;
-  const radians = angle * Math.PI / 180;
-  tilt = gamma * Math.cos(radians) + beta * Math.sin(radians);
-  tiltReady = true;
-});
-
 controls.addEventListener('change', (event) => {
   mode = event.target.value;
-  message.hidden = true;
   updateScores();
   updateControlHelp();
 });
 
-start.addEventListener('click', async () => {
-  enableSound();
-  if (mode !== 'tilt') {
-    beginRun();
-    return;
-  }
-
+async function updateView() {
+  const view = views.querySelector('input:checked').value;
+  if (course && stage.dataset.view === view) return;
+  const change = ++viewChange;
+  const oldCanvas = byId('course');
+  const canvas = oldCanvas.cloneNode(false);
+  course?.dispose();
+  course = undefined;
+  oldCanvas.replaceWith(canvas);
+  stage.dataset.view = view;
   start.disabled = true;
-  controls.disabled = true;
   message.hidden = true;
-  try {
-    const orientation = window.DeviceOrientationEvent;
-    if (!orientation) throw new Error();
-    if (typeof orientation.requestPermission === 'function') {
-      const permission = await orientation.requestPermission();
-      if (permission !== 'granted') throw new Error();
-    }
-    for (let attempt = 0; !tiltReady && attempt < 12; attempt++) {
-      await new Promise((resolve) => setTimeout(resolve, 100));
-    }
-    if (!tiltReady) throw new Error();
-    beginRun();
-  } catch {
-    message.textContent = 'Tilt is unavailable here. Choose Keyboard or Touch.';
-    message.hidden = false;
-  } finally {
-    start.disabled = false;
-    controls.disabled = false;
-  }
-});
 
+  try {
+    const create = view === '2d' ? create2DCourse : (await import('./course-3d.js')).createCourse;
+    if (change !== viewChange) return;
+    course = create(canvas);
+    start.disabled = false;
+  } catch (error) {
+    if (change !== viewChange) return;
+    console.error(error);
+    message.textContent = view === '3d'
+      ? '3D requires WebGL. Choose 2D to play here.'
+      : 'This browser could not open the 2D canvas.';
+    message.hidden = false;
+  }
+}
+views.addEventListener('change', updateView);
+
+start.addEventListener('click', beginRun);
 pause.addEventListener('click', togglePause);
 resume.addEventListener('click', () => phase === 'paused' ? togglePause() : beginRun());
 byId('main-menu').addEventListener('click', () => showPhase('menu'));
 sound.addEventListener('click', () => {
   muted = !muted;
   if (muted) soundtrack?.pause();
-  writePreference('blockdash.muted', muted);
+  writePreference('muted', muted);
   updateSound();
   enableSound();
 });
@@ -249,9 +231,7 @@ document.addEventListener('visibilitychange', () => {
 function frame(seconds) {
   if (phase === 'playing') {
     let direction = 0;
-    if (mode === 'tilt') {
-      if (Math.abs(tilt) > 4) direction = Math.sign(tilt);
-    } else if (mode === 'keyboard') {
+    if (mode === 'keyboard') {
       for (const key of keyboard) direction += directionForKey.get(key);
     } else {
       for (const value of pointers.values()) direction += value;
@@ -261,13 +241,12 @@ function frame(seconds) {
     if (event) {
       course.burst(event.kind, event.x, event.y);
       if (event.kind === 'pass') {
-        const record = recordMode();
-        if (run.game.score > records[record]) {
-          records[record] = run.game.score;
-          writePreference(`blockdash.best.${record}`, run.game.score);
+        if (run.game.score > best) {
+          best = run.game.score;
+          writePreference('best.standard', best);
         }
         if (event.streakReward) {
-          course.pulseGrid();
+          course.pulseStreak();
           tone(523.25, 523.25, 0.13, 'triangle', 0.14);
           tone(659.25, 659.25, 0.13, 'triangle', 0.13, 0.085);
           tone(783.99, 783.99, 0.14, 'triangle', 0.12, 0.17);
@@ -300,11 +279,14 @@ function frame(seconds) {
 updateScores();
 updateControlHelp();
 
-try {
-  course = createCourse(byId('course'), frame);
-  start.disabled = false;
-} catch (error) {
-  console.error(error);
-  message.textContent = 'Block Dash needs a browser with WebGL enabled.';
-  message.hidden = false;
+let previousFrame;
+function animate(time) {
+  const seconds = previousFrame === undefined ? 0 : Math.min((time - previousFrame) / 1000, 0.05);
+  previousFrame = time;
+  if (course) frame(seconds);
+  requestAnimationFrame(animate);
 }
+
+views.querySelector('input[value="2d"]').checked = true;
+void updateView();
+requestAnimationFrame(animate);
